@@ -8,32 +8,90 @@ CampusOS is a DBMS course project for managing courses, enrollments, attendance,
 | Teacher | Find and enroll students, run live attendance sessions, share course materials, and record assessment scores. |
 | Student | Check in with a session code and view your attendance history, course materials, and individual results. |
 
-## Quick start
+## Local attendance presentation (Windows)
 
-Install Node.js 24 with npm. From the repository root, open two terminals.
+This is the recommended setup for a classroom demonstration using the **persistent SQLite database**. It is different from the integration-test fixture, which uses an in-memory database.
 
-**Terminal 1 — API**
+### One-time setup
 
-```sh
-cd frontend
-npm ci
-npm run test:prepare
-npm run test:server
-```
-
-**Terminal 2 — web app**
+Install Node.js 24 with npm and DB Browser for SQLite. From the repository root, install each project's dependencies:
 
 ```powershell
-cd frontend
-$env:VITE_USE_MOCKS = 'false'
-npm run dev
+cd backend
+npm ci
 ```
 
-On macOS or Linux, run `VITE_USE_MOCKS=false npm run dev` from `frontend/`.
+Create `.env` only if it does not already exist. Do not overwrite an existing environment file:
 
-Open the local URL printed by Vite, usually `http://127.0.0.1:5173`. Sign in as `teacher@integration.test` with `CampusOS-Local-Test-Only` to try CS101. The demo uses in-memory SQLite and resets when the API restarts.
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
 
-See [all demo accounts and walkthroughs](docs/demo.md) or [set up a persistent database](backend/README.md#install-and-run).
+Generate a JWT secret:
+
+```powershell
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
+
+Copy the generated value into `JWT_SECRET` in `backend/.env`. Keep `.env` private and out of Git.
+
+Create the first administrator account once on a new database:
+
+```powershell
+npm run db:seed
+```
+
+Skip this step if an administrator already exists. Then install the frontend dependencies:
+
+```powershell
+cd ..\frontend
+npm ci
+cd ..
+```
+
+### Start the complete presentation
+
+From the repository root, run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\scripts\Start-CampusOS-Demo.ps1"
+```
+
+The launcher prepares the dedicated demo accounts/course, starts the persistent Fastify backend and React frontend, opens CampusOS in the browser, and attempts to open DB Browser with the same SQLite database.
+
+- Website: http://127.0.0.1:5173/
+- Backend health: http://127.0.0.1:8080/api/health
+- Persistent database: `backend/data/sms.sqlite` (unless `DATABASE_PATH` is set in `.env`)
+- SQL presentation queries: [docs/Demo-Presentation.sql](docs/Demo-Presentation.sql)
+- Full presentation runbook: [docs/DEMO-RUNBOOK.md](docs/DEMO-RUNBOOK.md)
+- Launcher: [scripts/Start-CampusOS-Demo.ps1](scripts/Start-CampusOS-Demo.ps1)
+- Demo seeder: [backend/scripts/seed-demo-data.js](backend/scripts/seed-demo-data.js)
+
+Install DB Browser for SQLite if needed:
+
+```powershell
+winget install -e --id DBBrowserForSQLite.DBBrowserForSQLite
+```
+
+Open the database file above in DB Browser. Use **Execute SQL** and run the read-only queries in `docs/Demo-Presentation.sql`. After each attendance action in CampusOS, rerun the relevant query or refresh the table to see the committed changes.
+
+### Suggested attendance demonstration
+
+1. Sign in as the demo teacher and open the demo course's Attendance page.
+2. Start an attendance session. Query `attendance_sessions` to show the new session.
+3. Mark one of the enrolled demo students present. Query `attendance_records` to show the inserted record.
+4. Remove that attendance entry and rerun the query to show the deleted record.
+5. Mark the student present again, end the session, and query `attendance_sessions` to show the updated closed status.
+
+The seeder creates demo accounts, one course, and its enrollments; it does **not** create fake attendance sessions or attendance records. Use the website to generate the attendance changes during the demonstration.
+
+Keep the backend and frontend windows open during the presentation. Stop each server with `Ctrl+C`. Do not open the same SQLite database in multiple CampusOS backend instances. Back up the database only after stopping the backend, so its SQLite WAL data is safely checkpointed.
+
+**Security:** Demo accounts and passwords are for local classroom demonstrations only. Never reuse demo credentials in production or publish real student information.
+
+## Automated tests
+
+The integration-test fixture is separate from the persistent presentation setup. To run it, follow [CONTRIBUTING.md](CONTRIBUTING.md#run-the-checks). The fixture uses an isolated in-memory database and resets when its test server restarts; do not use `npm run test:server` as the persistent presentation backend.
 
 ## Screenshots
 
@@ -48,5 +106,6 @@ See [all demo accounts and walkthroughs](docs/demo.md) or [set up a persistent d
 | [frontend/](frontend/README.md) | React, TypeScript, and Vite application |
 | [backend/](backend/README.md) | Fastify API and SQLite migrations |
 | [docs/](docs/architecture.md) | Architecture, demo guide, and project history |
+| [scripts/](scripts/) | Local presentation launch scripts |
 
 See the [contribution guide](CONTRIBUTING.md), [changelog](CHANGELOG.md), and [project history](docs/project-history/README.md).
