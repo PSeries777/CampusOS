@@ -73,7 +73,20 @@ Install DB Browser for SQLite if needed:
 winget install -e --id DBBrowserForSQLite.DBBrowserForSQLite
 ```
 
-Open the database file above in DB Browser. Use **Execute SQL** and run the read-only queries in `docs/Demo-Presentation.sql`. After each attendance action in CampusOS, rerun the relevant query or refresh the table to see the committed changes.
+Open the resolved database path printed by the launcher via **File > Open Database Read Only** if it did not open automatically. Use **Execute SQL** and run the read-only queries in `docs/Demo-Presentation.sql`. After each attendance action in CampusOS, rerun the relevant query or refresh the table to see the committed changes.
+
+### Demo sign-in
+
+Use `CampusOS-Demo-Only-2026!` for the four local classroom accounts below. Reused accounts keep their existing passwords. If the seeder flags an account, use its current password.
+
+| Role | Email |
+| --- | --- |
+| Teacher | `teacher.demo@campusos.test` |
+| Student | `student1.demo@campusos.test` |
+| Student | `student2.demo@campusos.test` |
+| Student | `student3.demo@campusos.test` |
+
+Select `CAMPUSOS-DEMO-01` (CampusOS Attendance Demo).
 
 ### Suggested attendance demonstration
 
@@ -81,11 +94,11 @@ Open the database file above in DB Browser. Use **Execute SQL** and run the read
 2. Start an attendance session. Query `attendance_sessions` to show the new session.
 3. Mark one of the enrolled demo students present. Query `attendance_records` to show the inserted record.
 4. Remove that attendance entry and rerun the query to show the deleted record.
-5. Mark the student present again, end the session, and query `attendance_sessions` to show the updated closed status.
+5. End the session and rerun query 4 to show the updated closed status and end timestamp.
 
 The seeder creates demo accounts, one course, and its enrollments; it does **not** create fake attendance sessions or attendance records. Use the website to generate the attendance changes during the demonstration.
 
-Keep the backend and frontend windows open during the presentation. Stop each server with `Ctrl+C`. Do not open the same SQLite database in multiple CampusOS backend instances. Back up the database only after stopping the backend, so its SQLite WAL data is safely checkpointed.
+Keep the backend and frontend windows open during the presentation. Stop each server with `Ctrl+C`. Do not open the same SQLite database in multiple CampusOS backend instances. Use the SQLite online backup command in the [runbook](docs/DEMO-RUNBOOK.md#stop-and-back-up) to capture a consistent copy, including committed WAL data.
 
 **Security:** Demo accounts and passwords are for local classroom demonstrations only. Never reuse demo credentials in production or publish real student information.
 

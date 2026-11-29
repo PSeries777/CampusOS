@@ -12,7 +12,8 @@
     "start": "node src/server.js",
     "test": "node --test tests/*.test.js",
     "db:migrate": "node src/database/migrate-cli.js",
-    "db:seed": "node src/database/seed-cli.js"
+    "db:seed": "node src/database/seed-cli.js",
+    "db:seed-demo": "node scripts/seed-demo-data.js"
   },
   "dependencies": {
     "@fastify/jwt": "10.2.9",
@@ -22,5 +23,9 @@
     "dotenv": "^16.4.5",
     "fastify": "5.12.8",
     "yauzl": "^3.4.0"
+  },
+  "allowScripts": {
+    "bcrypt@6.0.0": true,
+    "better-sqlite3@12.11.1": true
   }
 }
